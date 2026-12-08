@@ -3,6 +3,8 @@ from __future__ import annotations
 import math
 from typing import Any, Sequence
 
+from lab12.clock_model import frame_ms
+
 MS_PER_S = 1000.0
 
 # Fewer paired blows than this and there is no uncertainty to quote. Two points
@@ -310,15 +312,66 @@ def residual_against_floor(residual_ms_: float, residual_rms_ms: float,
 
 
 def window_covers_residual(window_s: float, residual_ms_: float) -> dict[str, Any]:
-    pass
-
+    if window_s <= 0.0:
+        raise SkewError(
+            f"window_s is {window_s}. A window of zero or negative width is not "
+            "a window at all, and the arithmetic that follows is meaningless."
+        )
+    if residual_ms_ <= 0.0:
+        raise SkewError(
+            f"a zero residual indicates a bug where both streams read the same clock or source, making a ratio division invalid"
+        )
+    ms = 1000.0 * window_s
+    safety_margin = ms / residual_ms_
+    return {
+        "window_ms": ms,
+        "residual_ms": residual_ms_,
+        "margin": safety_margin,
+        "cover": True if ms >= residual_ms_ else False,
+        "comfortable": True if safety_margin >= COMFORTABLE_MARGIN else False,
+    }
 
 def coverage(half_width_ms: float, hop_ms: float, frame_ms: float) -> float:
-   pass
-
+    if half_width_ms < 0.0 or hop_ms <= 0.0 or frame_ms <= 0.0:
+        raise SkewError(
+            f"half_width_ms is {half_width_ms}, hop_ms is {hop_ms}, frame_ms is {frame_ms}. All three must be positive."
+        )
+    if hop_ms > frame_ms:
+        a = frame_ms
+        b = hop_ms
+    else:
+        a = hop_ms
+        b = frame_ms
+    knee_lo = (b - a)/2.0
+    knee_hi = (b + a)/2.0
+    if half_width_ms <= knee_lo:
+        return (2.0*half_width_ms)/b
+    elif half_width_ms >= knee_hi:
+        return 1.0
+    else:
+        u = knee_hi - half_width_ms
+        return (b-a)/b +(a**2 - u**2/(a*b))
+    
 
 def coverage_knee(hop_ms: float, frame_ms: float) -> dict[str, float]:
-    pass
+    if hop_ms <= 0.0 or frame_ms <= 0.0:
+        raise SkewError(
+            f"hop_ms is {hop_ms}, frame_ms is {frame_ms}. Both must be positive."
+        )
+    if hop_ms > frame_ms:
+        a = frame_ms
+        b = hop_ms
+    else:
+        a = hop_ms
+        b = frame_ms
+    plateau_ends_ms = (b-a)/2.0
+    full_ms = (b+a)/2.0
+    coverage_at_plateau = (2.0*plateau_ends_ms)/b
+    return {
+        "plateau_ends_ms": plateau_ends_ms,
+        "full_ms": full_ms,
+        "coverage_at_plateau": coverage_at_plateau,
+    }
 
 
 def uncompensated_half_window_ms(skew_ms: float, residual_ms_: float) -> float:

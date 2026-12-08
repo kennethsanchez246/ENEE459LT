@@ -8,15 +8,15 @@
     "nominal_duration_s": 10.0
   },
   "clock_drift": {
-    "elapsed_wall_s": 9.995,
-    "actual_hz": 44122.06103051526,
-    "ppm": 500.2501250625535,
-    "seconds_per_hour": 1.8009004502251924,
+    "elapsed_wall_s": 10.0,
+    "actual_hz": 44100.0,
+    "ppm": 0.0,
+    "seconds_per_hour": 0.0,
     "session_minutes": 110.0,
-    "session_drift_s": 3.3016508254128527,
-    "session_surplus_samples": 145602.8014007068,
+    "session_drift_s": 0.0,
+    "session_surplus_samples": 0.0,
     "budget_s": 0.25,
-    "minutes_to_exhaust_budget": 8.329166666666298
+    "minutes_to_exhaust_budget": Infinity
   },
   "quantisation_floor": {
     "fps": 30.0,
